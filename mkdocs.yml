@@ -118,7 +118,11 @@ nav:
       - Exporting Models: slicer/ExportModels.md
       - Uploading to Sketchfab: slicer/SketchfabUpload.md
     - Generating Animations:
-      #- Screen Capture Module: slicer/ScreenCapture.md
+      - Setup: slicer/AnimationSetup.md
+      - Prepare the Scene: slicer/AnimationScene.md
+      - Animate with Keyframes: slicer/AnimationAnimator.md
+      - Quick Clips: slicer/AnimationClips.md
+      - Edit and Upload: slicer/AnimationEdit.md
       - Image sequence to video (MAC): slicer/ImageSequenceToVideo.md
 theme: 
   name: material
