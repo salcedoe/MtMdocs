@@ -22,24 +22,47 @@ Slicer uses a free program, **ffmpeg**, to turn the images it captures into a vi
 
 === "Mac"
 
-    You install ffmpeg with **Homebrew**, a free installer for command-line programs.
+    On a Mac, you first install another free program, **Homebrew**, and then use Homebrew to install **ffmpeg**. You type all the commands below in the Mac **Terminal** app (Applications › Utilities).
 
-    1. Open the **Terminal** app (Applications › Utilities).
-    2. Already have Homebrew? Type `brew --version` and press Return. If it prints a version number, skip to step 4.
-    3. Go to [brew.sh](https://brew.sh), click the copy icon next to the install command, paste it into the Terminal, and press Return. Follow the instructions it prints at the end (it may ask you to paste two more lines).
-    4. Type this, and press Return:
+    **1. Check whether you already have Homebrew**
 
-        ```bash
-        brew install ffmpeg
-        ```
+    Open **Terminal**, type `brew --version`, and press Return.
 
-    5. Check where it went:
+    - It shows a version number (e.g. `Homebrew 4.6.3`): you have Homebrew. Skip to **3. Install ffmpeg**.
+    - It shows `command not found: brew`: install Homebrew first (step 2).
 
-        ```bash
-        which ffmpeg
-        ```
+    **2. Install Homebrew**
 
-        It should print `/opt/homebrew/bin/ffmpeg` (or `/usr/local/bin/ffmpeg` on older Intel Macs).
+    1. Go to [brew.sh](https://brew.sh) and click the copy icon next to the install command (right under the big heading "Install Homebrew").
+    2. Paste the command at the prompt in the Terminal, and press Return.
+    3. When it asks for your **password**, type your Mac login password and press Return. Nothing appears on screen while you type it: that's normal.
+    4. When it says **Press RETURN/ENTER to continue**, press Return.
+    5. Wait. Homebrew may also download Apple's Command Line Tools, which can take 5–15 minutes. Don't close the Terminal.
+    6. At the end, Homebrew prints **Next steps** with two or three commands. Copy each one, paste it into the Terminal, and press Return. If you skip this, the Terminal says `command not found: brew` later.
+
+    !!! warning "Your Mac account must be an administrator"
+
+        Homebrew installs only from an administrator account. On some school- or work-managed Macs you can't install it: ask your IT department, or make your videos on another computer.
+
+    **3. Install ffmpeg**
+
+    Copy the following, paste it into the Terminal, and press Return:
+
+    ```bash
+    brew update && brew install ffmpeg
+    ```
+
+    This updates Homebrew and installs ffmpeg (or updates it, if you already have it). ffmpeg comes with many supporting programs, so this can take 5–15 minutes.
+
+    **4. Check where ffmpeg is installed**
+
+    ```bash
+    which ffmpeg
+    ```
+
+    It should print `/opt/homebrew/bin/ffmpeg` (or `/usr/local/bin/ffmpeg` on older Intel Macs).
+
+    If it prints nothing, close the Terminal, open a new Terminal window, and try again. If it still prints nothing, run `brew install ffmpeg` again and read any error it prints.
 
     The MtM animation script finds ffmpeg there and tells Slicer, so you don't need to type the path into the Screen Capture module.
 
