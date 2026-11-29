@@ -118,6 +118,7 @@ def mtm_setup(direction="anterior", zoom=1.5):
     view.lookFromAxis(axes[direction.lower()])
     view.resetCamera()
     mtm_zoom(zoom)
+    _name_visible_rendering()
     path = _ffmpeg()  # also tells Screen Capture and Animator where ffmpeg is
     print(f"ffmpeg: {path}")
     print("Ready. Zoom or move the view if you like, then type mtm_save_view().")
@@ -132,6 +133,7 @@ def mtm_lock(width=1280, height=720):
         controller.onUndockViewer()
     controller.pinSize(width, height)
     slicer.app.processEvents()
+    _name_visible_rendering()
     print(f"3D view locked at {width} x {height}. Animator: Output Viewer Setup shows the size.")
 
 
@@ -203,6 +205,21 @@ def _visible_volume_rendering():
         if vr.GetVisibility():
             return vr
     return None
+
+
+def _name_visible_rendering():
+    """Animator animates the first volume rendering named "VolumeRendering", even if it's hidden.
+    Rename so the one you see is that one."""
+    vr = _visible_volume_rendering()
+    if not vr:
+        print("Note: no volume rendering is showing. Turn it on before you create the Animator timeline.")
+        return
+    for other in slicer.util.getNodesByClass("vtkMRMLVolumeRenderingDisplayNode"):
+        if other is not vr and other.GetName().startswith("VolumeRendering"):
+            other.SetName("Hidden " + other.GetName())
+    vr.SetName("VolumeRendering")
+    volume = vr.GetDisplayableNode()
+    print(f"Animator will animate the volume rendering of {volume.GetName() if volume else 'your volume'}.")
 
 
 def mtm_sweep(name, seconds=4, slice_view="Red", tilt=20, cut=True, air=-300):

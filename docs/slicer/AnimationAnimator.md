@@ -57,6 +57,11 @@ Then `mtm_setup()` again if the view moved, and `mtm_zoom(...)` until the body f
 2. **Animation Parameters** › **Animation Node:** choose **Create new Animation**.
 3. Click **Create Snapshot Timeline**. The snapshot editor opens next to the 3D view.
 4. Set **Timeline span** to `14` seconds.
+5. Check what Animator will fade: open **Advanced (camera / volume property)** in the editor. **Animated VolumeProperty** must be your rendering, named after its preset (e.g. **CT-Cardiac**). If it shows something else, see **The rendering doesn't fade** below.
+
+!!! warning "Turn the volume rendering on first"
+
+    Animator picks the volume rendering to animate when you click **Create Snapshot Timeline**. If the rendering is off at that moment, or your scene has more than one volume rendering, the skin-to-skeleton fade won't work. `mtm_setup()` and `mtm_lock()` make sure the rendering you see is the one Animator picks, so run one of them (again) right before you create the timeline.
 
 ## Capture the keyframes
 
@@ -90,6 +95,14 @@ Check your work: drag the **Time** slider in the editor. The 3D view shows the s
 Save the scene afterwards (`.mrb`): the animation and its keyframes are saved with it.
 
 When you're done, `mtm_unlock()` puts the 3D view back in the main window.
+
+!!! question "The rendering doesn't fade: the whole animation shows the skeleton"
+
+    Animator is animating a different volume rendering (a hidden one, e.g. from a cropped copy of your scan), so the one you see just keeps its last preset. Your keyframes stored the wrong renderings, so start the timeline again:
+
+    1. Close the snapshot editor.
+    2. In **Volume Rendering**, set the preset back to **CT-Cardiac**, and type `mtm_setup()` (it makes sure Animator picks the rendering you see).
+    3. In Animator, **Animation Node** › **Create new Animation**, then **Create Snapshot Timeline**, check **Animated VolumeProperty** (step 5 above), and capture the keyframes again. `mtm_turn(90)` makes this quick.
 
 !!! note "Export says ffmpeg is missing"
 
