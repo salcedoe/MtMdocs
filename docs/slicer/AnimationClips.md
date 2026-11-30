@@ -51,17 +51,54 @@ An axial slice moves from head to feet in 4 seconds. The volume rendering above 
 
 ## Join the clips
 
+`mtm_join` plays your clips one after the other, with a cross-fade between each pair, and saves the result as one new video.
+
 ```python
 mtm_join(["body", "skeleton", "slices"])
 ```
 
-Joins the clips in that order, with a 1-second cross-fade between them, into `movie.mp4`. To include your Animator video, add its name (if it's in **MtM Animations**) or its full path:
+- The list in square brackets is the clips, **in the order they play**. Each name is a video file in **Documents › MtM Animations**, without the `.mp4`: `"body"` means `body.mp4`.
+- Each cross-fade lasts 1 second.
+- The new video is saved as `movie.mp4`, in **MtM Animations**. Your clips stay as they are.
 
-```python
-mtm_join(["animator", "slices"], name="final")
-```
+Clips of any size are scaled to 1920 × 1080, with black bars if the shape doesn't match.
 
-`fade=2` makes longer cross-fades, `fade=0.5` shorter ones. Clips of any size are scaled to 1920 × 1080, with black bars if the shape doesn't match.
+### Add your Animator video
+
+`mtm_join` works with any `.mp4` video, including the one you exported from [Animator](AnimationAnimator.md). How you name it depends on where you saved it:
+
+- **Saved in MtM Animations** (as the Animator page suggests): use its file name, without `.mp4`. If you exported it as `animator.mp4`:
+
+    ```python
+    mtm_join(["animator", "slices"])
+    ```
+
+- **Saved somewhere else**: use its full path, between quotes, starting with `/` on a Mac or `C:\` on Windows. To get the path on a Mac, right-click the file in Finder, hold **Option**, and choose **Copy "animator.mp4" as Pathname**. On Windows, right-click the file and choose **Copy as path** (on Windows 10, Shift + right-click). It copies the path with the quotes already around it.
+
+    ```python
+    mtm_join(["/Users/you/Desktop/animator.mp4", "slices"])
+    ```
+
+    On Windows, type an `r` right before the opening quote, so the backslashes work:
+
+    ```python
+    mtm_join([r"C:\Users\you\Desktop\animator.mp4", "slices"])
+    ```
+
+### Options
+
+Add options after the list, separated by commas:
+
+| Example | What it does |
+|---|---|
+| `mtm_join(["body", "skeleton"], fade=2)` | 2-second cross-fades (slower, softer) |
+| `mtm_join(["body", "skeleton"], fade=0.5)` | Half-second cross-fades (quicker) |
+| `mtm_join(["body", "skeleton"], name="final")` | Saves the result as `final.mp4` instead of `movie.mp4` |
+| `mtm_join(["animator", "body", "slices"], fade=2, name="final")` | Both: 2-second cross-fades, saved as `final.mp4` |
+
+!!! warning "Use a new name to keep an older movie"
+
+    `mtm_join` replaces `movie.mp4` (or whatever `name` you give) each time you run it. Use `name="..."` to keep more than one version.
 
 !!! tip "Hold the last frame"
 
