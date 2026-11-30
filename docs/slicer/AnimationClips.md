@@ -49,6 +49,24 @@ An axial slice moves from head to feet in 4 seconds. The volume rendering above 
 | `mtm_sweep("slices", tilt=0)` | Look straight at the front |
 | `mtm_sweep("slices", air=1)` | For MRI: makes the black background see-through (the default, -300, suits CT) |
 
+## Exploded view
+
+```python
+mtm_explode("explode", "Organs")
+```
+
+The models in the **Organs** folder fly straight out from the center of the body, hold for a second, and fly back, in 6 seconds. Anything else you show (e.g. the **Bones** models) stays in place. You need models first: see [Make models for the exploded view](AnimationScene.md#make-models-for-the-exploded-view-optional).
+
+![Organs exploding out of the rib cage](images/anim-explode.jpg)
+
+| Example | What it does |
+|---|---|
+| `mtm_explode("explode", "Everything", magnitude=10)` | Every structure flies far apart, most of them out of the view |
+| `mtm_explode("explode", "Organs", magnitude=1)` | A gentler explosion (2 is the default) |
+| `mtm_explode("explode", "Organs", seconds=10, hold=3)` | Slower, and holds the exploded view for 3 seconds |
+
+`magnitude` sets how far the pieces fly: at 2, each piece ends up three times as far from the center as it started.
+
 ## Join the clips
 
 `mtm_join` plays your clips one after the other, with a cross-fade between each pair, and saves the result as one new video.

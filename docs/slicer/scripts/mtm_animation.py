@@ -7,9 +7,17 @@ Load it in Slicer's Python console (View > Python Console), then type:
     mtm_zoom(1.2)                       # zoom in a little more (0.8 zooms out)
     mtm_save_view()                     # remember the camera (after you move it by hand)
     mtm_turn(90)                        # turn the view 90 degrees (for Animator keyframes)
+    mtm_play()                          # play your Animator animation like a video (mtm_play(False) stops)
     mtm_rotate("body")                  # one full turn -> body.mp4
     mtm_sweep("slices")                 # axial slice sweeps through the 3D view -> slices.mp4
     mtm_join(["body", "skeleton"])      # join clips with cross-fades -> movie.mp4
+
+Segmentations and models (e.g. TotalSegmentator):
+
+    mtm_systems()                       # list the body systems in your segmentation
+    mtm_show("bones")                   # show only the bones ("organs", "cardiovascular", "all", ...)
+    mtm_models("Organs", "organs")      # make models of the organs, in a folder named Organs
+    mtm_explode("explode", "Organs")    # the Organs models fly apart and back -> explode.mp4
 
 Every video is 1920 x 1080 at 30 frames per second, saved in
 Documents/MtM Animations (change it with mtm_folder("...")).
@@ -313,6 +321,219 @@ def mtm_join(names, fade=1.0, name="movie"):
         raise RuntimeError("ffmpeg failed:\n" + r.stderr[-1500:])
     print(f"Saved {_path(name)} ({total:.1f} s)")
     return _path(name)
+
+
+# ---------- segmentations, models and the exploded view ----------
+
+# Body systems, matched by words in the segment names. Works with the names TotalSegmentator
+# gives in Slicer ("L1 vertebra", "left rib 3") and its raw names ("vertebrae_L1", "rib_left_3").
+# Checked in this order, so "portal vein and splenic vein" is cardiovascular, not digestive.
+SYSTEMS = {
+    "cardiovascular": ["heart", "aorta", "artery", "arteries", "vein", "vena cava", "venous",
+                       "atrial appendage", "brachiocephalic trunk"],
+    "bones": ["vertebra", "rib", "sternum", "costal cartilage", "clavicle", "scapula", "humerus",
+              "hip", "sacrum", "femur", "skull", "patella", "tibia", "fibula", "radius", "ulna",
+              "carpal", "tarsal", "mandible"],
+    "muscles": ["muscle", "iliopsoas", "gluteus", "autochthon"],
+    "respiratory": ["lung", "trachea", "bronch"],
+    "digestive": ["esophagus", "stomach", "bowel", "duodenum", "colon", "rectum", "liver",
+                  "gallbladder", "pancreas"],
+    "urinary": ["kidney", "bladder", "ureter"],
+    "endocrine": ["thyroid", "adrenal"],
+    "nervous": ["spinal cord", "brain"],
+}
+# "organs" = everything except bones and muscles; "all" = every segment.
+
+
+def _system_of(segment_name):
+    name = segment_name.lower().replace("_", " ")
+    for system, words in SYSTEMS.items():
+        if any(w in name for w in words):
+            return system
+    return "other"
+
+
+def _segmentation(name=None):
+    """The segmentation to use: the one named, else the visible one with the most segments."""
+    if name:
+        return slicer.util.getNode(name)
+    nodes = slicer.util.getNodesByClass("vtkMRMLSegmentationNode")
+    if not nodes:
+        raise RuntimeError("There is no segmentation in the scene. Load one first.")
+    shown = [n for n in nodes if n.GetDisplayNode() and n.GetDisplayNode().GetVisibility()]
+    choice = max(shown or nodes, key=lambda n: n.GetSegmentation().GetNumberOfSegments())
+    others = [n for n in (shown or nodes) if n is not choice]
+    if others:
+        print(f'Using the segmentation "{choice.GetName()}". To use another one, add '
+              f'segmentation="its name", e.g. segmentation="{others[0].GetName()}".')
+    return choice
+
+
+def _segments_in(seg_node, systems):
+    """IDs of the segments that belong to any of these systems."""
+    wanted = set()
+    for s in systems:
+        s = s.lower()
+        if s == "all":
+            wanted |= set(SYSTEMS) | {"other"}
+        elif s == "organs":
+            wanted |= (set(SYSTEMS) | {"other"}) - {"bones", "muscles"}
+        elif s in SYSTEMS or s == "other":
+            wanted.add(s)
+        else:
+            raise ValueError(f'Unknown system "{s}". Use one of: '
+                             + ", ".join(list(SYSTEMS) + ["other", "organs", "all"]))
+    seg = seg_node.GetSegmentation()
+    ids = [seg.GetNthSegmentID(i) for i in range(seg.GetNumberOfSegments())]
+    return [i for i in ids if _system_of(seg.GetSegment(i).GetName()) in wanted]
+
+
+def mtm_systems(segmentation=None):
+    """List the body systems in a segmentation (e.g. from TotalSegmentator) and the segments in each."""
+    seg_node = _segmentation(segmentation)
+    seg = seg_node.GetSegmentation()
+    groups = {}
+    for i in range(seg.GetNumberOfSegments()):
+        name = seg.GetNthSegment(i).GetName()
+        groups.setdefault(_system_of(name), []).append(name)
+    print(f"{seg_node.GetName()}: {seg.GetNumberOfSegments()} segments")
+    for system in list(SYSTEMS) + ["other"]:
+        if system in groups:
+            print(f"  {system} ({len(groups[system])}): {', '.join(sorted(groups[system]))}")
+    print('Groups: "organs" (everything except bones and muscles), "all".')
+
+
+def mtm_show(*systems, segmentation=None):
+    """Show only the segments of these systems, e.g. mtm_show("bones") or mtm_show("cardiovascular", "respiratory")."""
+    seg_node = _segmentation(segmentation)
+    show = set(_segments_in(seg_node, systems or ["all"]))
+    disp = seg_node.GetDisplayNode()
+    disp.SetVisibility(True)
+    seg = seg_node.GetSegmentation()
+    for i in range(seg.GetNumberOfSegments()):
+        sid = seg.GetNthSegmentID(i)
+        disp.SetSegmentVisibility(sid, sid in show)
+    print(f"Showing {len(show)} of {seg.GetNumberOfSegments()} segments of {seg_node.GetName()}.")
+
+
+def mtm_models(folder, *systems, segmentation=None):
+    """Make a model of each segment, in a folder (Data module) with this name, and hide the segmentation.
+    mtm_models("Everything")         -> the segments you can see now
+    mtm_models("Bones", "bones")     -> only the bones
+    mtm_models("Organs", "organs")   -> everything except bones and muscles
+    Running it again with the same folder name replaces that folder's models."""
+    import vtk
+    seg_node = _segmentation(segmentation)
+    disp = seg_node.GetDisplayNode()
+    if systems:
+        ids = _segments_in(seg_node, systems)
+    else:
+        visible = vtk.vtkStringArray()
+        disp.GetVisibleSegmentIDs(visible)
+        ids = [visible.GetValue(i) for i in range(visible.GetNumberOfValues())]
+    if not ids:
+        raise RuntimeError("No segments to export. Show some segments, or name a system, e.g. \"bones\".")
+    sh = slicer.mrmlScene.GetSubjectHierarchyNode()
+    old = sh.GetItemChildWithName(sh.GetSceneItemID(), folder)
+    if old:
+        sh.RemoveItem(old)  # removes the old folder and its models
+    folder_item = sh.CreateFolderItem(sh.GetSceneItemID(), folder)
+    id_array = vtk.vtkStringArray()
+    for i in ids:
+        id_array.InsertNextValue(i)
+    if not slicer.modules.segmentations.logic().ExportSegmentsToModels(seg_node, id_array, folder_item):
+        raise RuntimeError("Slicer couldn't make the models.")
+    disp.SetVisibility(False)
+    print(f'Made {len(ids)} model{"" if len(ids) == 1 else "s"} in the folder "{folder}" and hid {seg_node.GetName()}.\n'
+          "The models look exactly like the segmentation: they're copies. "
+          "Editing the segmentation doesn't change them.")
+
+
+def _models_in(folder):
+    sh = slicer.mrmlScene.GetSubjectHierarchyNode()
+    item = sh.GetItemChildWithName(sh.GetSceneItemID(), folder)
+    if not item:
+        raise RuntimeError(f'No folder named "{folder}" in the Data module. Make one with mtm_models("{folder}").')
+    import vtk
+    coll = vtk.vtkCollection()
+    sh.GetDataNodesInBranch(item, coll, "vtkMRMLModelNode")
+    return [coll.GetItemAsObject(i) for i in range(coll.GetNumberOfItems())]
+
+
+def mtm_explode(name, folder="Organs", magnitude=2, seconds=6, hold=1):
+    """The models in a folder fly apart, hold, and come back together. Saves name.mp4.
+    magnitude: how far they fly (2 = three times as far from the center as they start)."""
+    import numpy as np
+    import vtk
+    models = [m for m in _models_in(folder) if m.GetDisplayNode() and m.GetDisplayNode().GetVisibility()]
+    if not models:
+        raise RuntimeError(f'The models in "{folder}" are hidden. Show them (eye icon in Data), then try again.')
+    mtm_restore_view()
+    view, node = _view()
+    rest, moves = [], []
+    for m in models:
+        b = [0.0] * 6
+        m.GetRASBounds(b)
+        rest.append(np.array([(b[0] + b[1]) / 2, (b[2] + b[3]) / 2, (b[4] + b[5]) / 2]))
+        t = slicer.mrmlScene.AddNewNodeByClass("vtkMRMLLinearTransformNode", "mtm explode")
+        parent = m.GetParentTransformNode()
+        if parent:
+            t.SetAndObserveTransformNodeID(parent.GetID())
+        m.SetAndObserveTransformNodeID(t.GetID())
+        moves.append((m, t, parent))
+    center = np.mean(rest, axis=0)
+    fps = MTM["fps"]
+    out_frames = int(round((seconds - hold) / 2 * fps))
+    hold_frames = int(round(hold * fps))
+    ease = [x * x * (3 - 2 * x) for x in np.linspace(0, 1, out_frames)]
+    amounts = ease + [1.0] * hold_frames + ease[::-1]
+    tmp = tempfile.mkdtemp(prefix="mtm_")
+    logic = _capture_logic()
+    try:
+        for f, amount in enumerate(amounts):
+            for (m, t, _), pos in zip(moves, rest):
+                offset = magnitude * amount * (pos - center)
+                mat = vtk.vtkMatrix4x4()
+                for i in range(3):
+                    mat.SetElement(i, 3, float(offset[i]))
+                t.SetMatrixTransformToParent(mat)
+            logic.captureImageFromView(view, os.path.join(tmp, f"img_{f:05d}.png"))
+    finally:
+        for m, t, parent in moves:
+            m.SetAndObserveTransformNodeID(parent.GetID() if parent else None)
+            slicer.mrmlScene.RemoveNode(t)
+    return _encode(tmp, name)
+
+
+# ---------- Animator playback ----------
+
+def mtm_play(play=True, fps=60):
+    """Play the Animator animation in the 3D view, like a video, using the Sequence browser toolbar.
+    Finds the browser that drives the animation, plays it at 60 frames per second (Animator's speed),
+    and loops. mtm_play(False) stops. Unused browsers (left over when the timeline span changes)
+    are renamed "unused ..." so you can tell them apart."""
+    w = getattr(slicer.modules, "AnimatorWidget", None)
+    animation = w.animationSelector.currentNode() if w else None
+    if animation is None:
+        raise RuntimeError("Open the Animator module and choose your animation (Animation Node) first.")
+    current = slicer.mrmlScene.GetNodeByID(animation.GetAttribute("Animator.sequenceBrowserNodeID") or "")
+    if current is None:
+        raise RuntimeError("This animation has no timeline yet. Click Create Snapshot Timeline first.")
+    used = {slicer.mrmlScene.GetNodeByID(n.GetAttribute("Animator.sequenceBrowserNodeID") or "")
+            for n in slicer.util.getNodesByClass("vtkMRMLScriptedModuleNode")
+            if n.GetAttribute("ModuleName") == "Animation"}
+    for b in slicer.util.getNodesByClass("vtkMRMLSequenceBrowserNode"):
+        if b not in used and b.GetName().endswith("-Browser") and not b.GetName().startswith("unused "):
+            b.SetName("unused " + b.GetName())
+    toolbar = slicer.modules.sequences.toolBar()
+    toolbar.setVisible(True)
+    toolbar.setActiveBrowserNode(current)
+    current.SetPlaybackRateFps(fps)
+    current.SetPlaybackItemSkippingEnabled(True)  # skip frames if needed, to keep real time
+    current.SetPlaybackLooped(True)
+    current.SetPlaybackActive(play)
+    print(f"{'Playing' if play else 'Stopped'} {current.GetName()} at {fps} fps. "
+          + ("mtm_play(False) stops it." if play else ""))
 
 
 print(__doc__)
