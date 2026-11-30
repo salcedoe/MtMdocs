@@ -243,6 +243,9 @@ def mtm_sweep(name, seconds=4, slice_view="Red", tilt=20, cut=True, air=-300):
         roi.GetXYZ(center)
         roi.GetRadiusXYZ(radius)
         bottom = center[2] - radius[2]
+        # Cut a little below the slice: a cut exactly on the slice flickers (the two surfaces fight)
+        volume = vr.GetDisplayableNode()
+        gap = 1.5 * max(volume.GetSpacing()) if volume else 2.0
         vr.SetCroppingEnabled(True)
         roi.GetDisplayNode().SetVisibility(False)
     if tilt:  # look down on the body a little, so you see the top of the slice
@@ -266,7 +269,7 @@ def mtm_sweep(name, seconds=4, slice_view="Red", tilt=20, cut=True, air=-300):
             offset = start + (end - start) * i / (frames - 1)
             slice_logic.SetSliceOffset(offset)
             if vr:
-                top = min(offset, center[2] + radius[2])
+                top = min(offset - gap, center[2] + radius[2])
                 roi.SetXYZ(center[0], center[1], (top + bottom) / 2)
                 roi.SetRadiusXYZ(radius[0], radius[1], max((top - bottom) / 2, 0.5))
             logic.captureImageFromView(view, os.path.join(tmp, f"img_{i:05d}.png"))
