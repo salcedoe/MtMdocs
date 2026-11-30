@@ -13,9 +13,9 @@ Start with a volume rendering in the 3D view (see [Prepare the Scene](AnimationS
 1. Open the **Screen Capture** module.
 2. **Main view:** your 3D view (**View1**). Leave **Capture all views** unchecked.
 
-    !!! warning "Slicer 5.13 on a Mac: don't use Capture all views"
+    !!! warning "Slicer 5.13 preview on a Mac: don't use Capture all views"
 
-        In Slicer 5.13 on a Mac screen (Retina), **Capture all views** puts the views on top of each other, so you get pictures inside pictures. Capture only the 3D view, or use Slicer 5.12, where it works.
+        In Slicer 5.13 preview version on a Mac screen (Retina), **Capture all views** puts the views on top of each other, so you get pictures inside pictures. Capture only the 3D view, or use Slicer 5.12, where it works.
 
 3. **Capture mode:** **3D rotation**.
 4. **Rotation range:** `-180` to `177`. That's 3° per frame for 120 frames, so the last frame stops one step before the first, and the turn loops smoothly.
