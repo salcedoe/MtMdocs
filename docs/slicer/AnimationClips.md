@@ -124,4 +124,4 @@ Add options after the list, separated by commas:
 
 ## No ffmpeg on your Mac?
 
-The script needs ffmpeg to make videos. Without it, use the **Screen Capture** module with **Output type** set to **image series**, then turn the images into a video with QuickTime ([Image sequence to video](ImageSequenceToVideo.md)).
+The script needs ffmpeg to make videos. Without it, use the **Screen Capture** module with **Output type** set to **image series**, then turn the images into a video with QuickTime ([Frames: how a video is made](ImageSequenceToVideo.md#turn-the-frames-into-a-video-mac-no-ffmpeg)).
