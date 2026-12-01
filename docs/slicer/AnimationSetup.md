@@ -104,18 +104,15 @@ The console prints a short summary of the commands.
     --8<-- "docs/slicer/scripts/mtm_animation.py"
     ```
 
+The main commands:
+
 | Command | What it does |
 |---|---|
-| `mtm_setup()` | 3D view only, black background, no box or labels, front view, zoomed in a little. Also finds ffmpeg. |
-| `mtm_zoom(1.2)` | Zooms in (use `0.8` to zoom out), and remembers the view |
-| `mtm_save_view()` | Remembers the current view, after you move it by hand |
-| `mtm_play()` | Plays your Animator animation in the 3D view, like a video (`mtm_play(False)` stops) |
+| `mtm_setup()` | 3D view only, black background, front view. Also finds ffmpeg |
+| `mtm_lock()` | Locks the 3D view at 1280 × 720 for Animator |
+| `mtm_turn(90)` | Turns the view 90° for the next Animator keyframe |
 | `mtm_rotate("body")` | One full turn, saved as `body.mp4` |
-| `mtm_sweep("slices")` | An axial slice moves from head to feet through the 3D view, saved as `slices.mp4` |
-| `mtm_join(["body", "skeleton"])` | Joins clips in order with cross-fades, saved as `movie.mp4` |
-| `mtm_systems()` | Lists the body systems (bones, organs, ...) in your segmentation, e.g. from TotalSegmentator |
-| `mtm_show("bones")` | Shows only the segments of one or more systems |
-| `mtm_models("Organs", "organs")` | Makes models of segments, in a folder in the **Data** module |
-| `mtm_explode("explode", "Organs")` | The models in a folder fly apart and back, saved as `explode.mp4` |
+| `mtm_join(["body", "skeleton"])` | Joins clips with cross-fades, saved as `movie.mp4` |
+| `mtm_folder("~/Desktop/My clips")` | Saves videos in another folder (the default is **Documents › MtM Animations**) |
 
-Every video is **1920 × 1080** (1080p) at 30 frames per second, and goes to **Documents › MtM Animations**.
+Every command, with all its options, video sizes and frame rates: [Command Reference](AnimationCommands.md).

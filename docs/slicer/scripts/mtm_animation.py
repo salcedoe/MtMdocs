@@ -4,8 +4,10 @@ Load it in Slicer's Python console (View > Python Console), then type:
 
     mtm_setup()                         # 3D view only, black background, front view, finds ffmpeg
     mtm_lock()                          # 3D view in its own window, locked at 1280 x 720 (needs SlicerMorph)
+    mtm_unlock()                        # put the 3D view back in the main window
     mtm_zoom(1.2)                       # zoom in a little more (0.8 zooms out)
     mtm_save_view()                     # remember the camera (after you move it by hand)
+    mtm_restore_view()                  # go back to the remembered camera
     mtm_turn(90)                        # turn the view 90 degrees (for Animator keyframes)
     mtm_play()                          # play your Animator animation like a video (mtm_play(False) stops)
     mtm_rotate("body")                  # one full turn -> body.mp4
@@ -19,8 +21,10 @@ Segmentations and models (e.g. TotalSegmentator):
     mtm_models("Organs", "organs")      # make models of the organs, in a folder named Organs
     mtm_explode("explode", "Organs")    # the Organs models fly apart and back -> explode.mp4
 
-Every video is 1920 x 1080 at 30 frames per second, saved in
-Documents/MtM Animations (change it with mtm_folder("...")).
+    mtm_folder("~/Desktop/My clips")    # save videos in another folder (default: Documents/MtM Animations)
+
+Script videos are 1920 x 1080 at 30 frames per second.
+All commands and options: https://salcedoe.github.io/MtMdocs/slicer/AnimationCommands/
 """
 import os
 import re

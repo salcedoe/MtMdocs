@@ -119,7 +119,7 @@ Now adjust the view:
 
 !!! tip "Make the 3D view big"
 
-    Slicer captures the 3D view at its size on your screen, and the script scales it to 1920 × 1080. A bigger view gives a sharper movie, so maximize the Slicer window before you capture. Animator can also lock the view at a fixed size (see [Animate with Keyframes](AnimationAnimator.md)).
+    Slicer captures the 3D view at its size on your screen, and the script scales it to 1920 × 1080. A bigger view gives a sharper movie, so maximize the Slicer window before you capture. For Animator, `mtm_lock()` locks the view at 1280 × 720 instead (see [Animate with Keyframes](AnimationAnimator.md#lock-the-view-size)).
 
 ## Save the scene
 

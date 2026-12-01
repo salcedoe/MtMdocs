@@ -26,7 +26,7 @@ Start with a volume rendering in the 3D view (see [Prepare the Scene](AnimationS
 
 ## Look at the frames
 
-Open the folder. It has 120 picture files: `image_00000.png`, `image_00001.png`, and so on. Each file is one frame.
+Open the folder. It has 120 picture files: `image_00000.png`, `image_00001.png`, and so on. Each file is one frame, the size of the 3D view on your screen (on a Mac screen, twice that number of pixels).
 
 - **Mac:** select all the files (**⌘A**), press **Space**, and press the arrow keys to flip through them.
 - **Windows:** open the first file in **Photos**, and press the right arrow key to flip through them.

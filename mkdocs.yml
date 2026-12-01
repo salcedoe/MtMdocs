@@ -123,6 +123,7 @@ nav:
       - Animate with Keyframes: slicer/AnimationAnimator.md
       - Quick Clips: slicer/AnimationClips.md
       - Edit and Upload: slicer/AnimationEdit.md
+      - Command Reference: slicer/AnimationCommands.md
       - "Frames: how a video is made": slicer/ImageSequenceToVideo.md
 theme: 
   name: material

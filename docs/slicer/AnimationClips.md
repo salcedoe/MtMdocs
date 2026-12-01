@@ -6,7 +6,7 @@ The MtM animation script makes the standard clips with one command each, and joi
 
     Do the [Setup](AnimationSetup.md) and [Prepare the Scene](AnimationScene.md) first: the script is loaded, `mtm_setup()` has run, and the view is where you want every clip to start.
 
-Every clip starts from the **saved view** (`mtm_save_view()`) and goes back to it when it's done, so all clips line up. Clips are 1920 × 1080, 30 frames per second, in **Documents › MtM Animations**.
+Every clip starts from the **saved view** (`mtm_save_view()`) and goes back to it when it's done, so all clips line up. Clips are 1920 × 1080, 30 frames per second, saved in **Documents › MtM Animations**. To save them somewhere else, type `mtm_folder("~/Desktop/My clips")` (with your folder) after you load the script. All commands: [Command Reference](AnimationCommands.md).
 
 ## Rotations
 

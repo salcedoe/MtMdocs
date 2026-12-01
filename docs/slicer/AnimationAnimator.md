@@ -53,7 +53,7 @@ What you see in the 3D view is exactly what Animator records. In the Python cons
 mtm_lock()
 ```
 
-The 3D view moves into its own window, locked at **1280 × 720**. (This is the same as **Undock 3D Viewer** and **Viewer Size** in Animator's **Output Viewer Setup** panel.) 1280 × 720 fits on any laptop screen; a bigger size can be cut off on a small screen.
+The 3D view moves into its own window, locked at **1280 × 720**. (This is the same as **Undock 3D Viewer** and **Viewer Size** in Animator's **Output Viewer Setup** panel.) Your Animator video will be this size. 1280 × 720 fits on any laptop screen; a bigger size, e.g. `mtm_lock(1600, 900)`, can be cut off on a small screen. `mtm_join` and your video editor scale it up to 1080p.
 
 Then `mtm_setup()` again if the view moved, and `mtm_zoom(...)` until the body fills the window.
 
@@ -188,7 +188,7 @@ Drag the **Time** slider from 14 to 20 s to check it. At 10x, most pieces fly ou
 
 1. Open the **Export** panel at the bottom of the Animator module.
 2. **Video format:** **H.264 (high-quality)**.
-3. **Output file:** click it, go to **Documents › MtM Animations**, and type a name, e.g. `animator`.
+3. **Output file:** click **Select a file...**, go to **Documents › MtM Animations** (or your own folder, if you used `mtm_folder`), and type a name, e.g. `animator`. **Animation size** shows the video's size: 1280 × 720 after `mtm_lock()`.
 4. Click **Export**. Animator records 60 frames per second, so a 14-second animation is 840 frames (1200 with the exploded view): give it a minute or two.
 
 Save the scene afterwards (`.mrb`): the animation and its keyframes are saved with it.
@@ -207,6 +207,6 @@ When you're done, `mtm_unlock()` puts the 3D view back in the main window.
 
     Run `mtm_setup()` once in this Slicer session: it finds ffmpeg and tells Slicer where it is. On a Mac, ffmpeg must be installed first (see [Setup](AnimationSetup.md)).
 
-Next: add standard clips with the script ([Quick Clips](AnimationClips.md)), or go straight to [Edit and Upload](AnimationEdit.md).
+Next: add standard clips with the script ([Quick Clips](AnimationClips.md)), or go straight to [Edit and Upload](AnimationEdit.md). All the script's commands: [Command Reference](AnimationCommands.md).
 
 More: the [Animator documentation](https://github.com/SlicerMorph/SlicerMorph/tree/master/Docs/Animator) and [tutorial](https://github.com/SlicerMorph/Tutorials/tree/main/Animator).
